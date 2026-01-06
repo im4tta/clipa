@@ -19,12 +19,12 @@ jobs:
     
     - name: Install dependencies
       run: |
-        pip install PyQt6 pyperclip pyinstaller
+        pip install PyQt6 pyperclip pyinstaller pillow
     
     - name: Build app
       run: |
         echo "Building ClipboardManager..."
-        pyinstaller --onefile --windowed \
+        pyinstaller --onedir --windowed \
           --name=ClipboardManager \
           --icon=app_icon.png \
           --add-data="NotoSansKhmer.ttf:." \
