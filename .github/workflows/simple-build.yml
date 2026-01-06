@@ -21,20 +21,38 @@ jobs:
       run: |
         pip install PyQt6 pyperclip pyinstaller
     
-    - name: Simple build test
+    - name: Build app
       run: |
-        echo "Testing basic imports..."
-        python -c "import PyQt6; print('PyQt6 OK')"
-        python -c "import pyperclip; print('pyperclip OK')"
-        echo "Files present:"
-        ls -la
-        echo "Attempting simple build..."
-        pyinstaller --onefile --windowed --name=ClipboardManager main.py
+        echo "Building ClipboardManager..."
+        pyinstaller --onefile --windowed \
+          --name=ClipboardManager \
+          --icon=app_icon.png \
+          --add-data="NotoSansKhmer.ttf:." \
+          --add-data="app_icon.png:." \
+          main.py
         echo "Build completed, checking output:"
         ls -la dist/
     
-    - name: Upload result
+    - name: Create DMG
+      run: |
+        echo "Creating DMG..."
+        DMG_NAME="ClipboardManager-macOS.dmg"
+        
+        # Create temp directory for DMG contents
+        mkdir -p temp_dmg
+        cp -R "dist/ClipboardManager.app" temp_dmg/
+        ln -s /Applications temp_dmg/Applications
+        
+        # Create DMG using hdiutil
+        hdiutil create -volname "ClipboardManager" -srcfolder temp_dmg -ov -format UDZO "$DMG_NAME"
+        
+        # Cleanup and verify
+        rm -rf temp_dmg
+        ls -la *.dmg
+        echo "DMG size: $(du -h "$DMG_NAME" | cut -f1)"
+    
+    - name: Upload DMG
       uses: actions/upload-artifact@v4
       with:
-        name: simple-build-test
-        path: dist/
+        name: ClipboardManager-macOS-DMG
+        path: ClipboardManager-macOS.dmg
