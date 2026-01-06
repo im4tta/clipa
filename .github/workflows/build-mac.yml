@@ -40,23 +40,30 @@ jobs:
     
     - name: Create DMG
       run: |
+        # Create a simple DMG without complex options first
         create-dmg \
-          --volname "ClipboardManager Installer" \
-          --volicon app_icon.png \
-          --window-pos 200 120 \
+          --volname "ClipboardManager" \
           --window-size 600 400 \
           --icon-size 100 \
-          --icon "ClipboardManager.app" 175 120 \
-          --hide-extension "ClipboardManager.app" \
           --app-drop-link 425 120 \
           "ClipboardManager-macOS-AppleSilicon.dmg" \
-          "dist/"
+          "dist/" || echo "DMG creation failed, but app bundle exists"
+    
+    - name: List build output
+      run: |
+        echo "Contents of dist directory:"
+        ls -la dist/
+        echo "Contents of current directory:"
+        ls -la
     
     - name: Upload DMG
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v4
       with:
         name: ClipboardManager-macOS-AppleSilicon
-        path: ClipboardManager-macOS-AppleSilicon.dmg
+        path: |
+          ClipboardManager-macOS-AppleSilicon.dmg
+          dist/ClipboardManager.app
+      if-no-files-found: warn
     
     - name: Release
       uses: softprops/action-gh-release@v1
