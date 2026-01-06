@@ -29,17 +29,21 @@ jobs:
         pip install PyQt6==6.6.0
         pip install pyperclip==1.8.2
         pip install pyinstaller==6.3.0
+        # Install additional PyQt6 components that might be needed
+        pip install PyQt6-Qt6==6.6.0 || echo "PyQt6-Qt6 not available"
     
     - name: Debug environment
       run: |
         echo "Python version:"
         python --version
-        echo "PyQt6 installation:"
-        python -c "import PyQt6; print('PyQt6 version:', PyQt6.QtCore.PYQT_VERSION_STR)"
+        echo "Testing PyQt6 installation:"
+        python -c "from PyQt6.QtCore import QT_VERSION_STR; print('PyQt6 Qt version:', QT_VERSION_STR)" || echo "PyQt6 import failed"
         echo "Files in directory:"
         ls -la
-        echo "Testing app import:"
-        python -c "import main; print('Import successful')" || echo "Import failed"
+        echo "Testing basic imports:"
+        python -c "import pyperclip; print('pyperclip: OK')" || echo "pyperclip: FAILED"
+        python -c "from PyQt6.QtWidgets import QApplication; print('PyQt6.QtWidgets: OK')" || echo "PyQt6.QtWidgets: FAILED"
+        python -c "from PyQt6.QtCore import Qt; print('PyQt6.QtCore: OK')" || echo "PyQt6.QtCore: FAILED"
     
     - name: Create simple PyInstaller spec
       run: |
