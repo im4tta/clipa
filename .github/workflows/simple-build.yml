@@ -1,0 +1,40 @@
+name: Simple macOS Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+    
+    - name: Install dependencies
+      run: |
+        pip install PyQt6 pyperclip pyinstaller
+    
+    - name: Simple build test
+      run: |
+        echo "Testing basic imports..."
+        python -c "import PyQt6; print('PyQt6 OK')"
+        python -c "import pyperclip; print('pyperclip OK')"
+        echo "Files present:"
+        ls -la
+        echo "Attempting simple build..."
+        pyinstaller --onefile --windowed --name=ClipboardManager main.py
+        echo "Build completed, checking output:"
+        ls -la dist/
+    
+    - name: Upload result
+      uses: actions/upload-artifact@v4
+      with:
+        name: simple-build-test
+        path: dist/
