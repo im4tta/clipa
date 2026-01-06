@@ -11,64 +11,100 @@ jobs:
     runs-on: macos-latest
     
     steps:
-    - uses: actions/checkout@v4
+    - name: Checkout code
+      uses: actions/checkout@v4
     
     - name: Set up Python
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v5
       with:
         python-version: '3.11'
     
-    - name: Install dependencies
+    - name: Install system dependencies
+      run: |
+        brew install create-dmg
+    
+    - name: Install Python dependencies
       run: |
         python -m pip install --upgrade pip
         pip install -r requirements.txt
-        brew install create-dmg
     
-    - name: Build macOS app
+    - name: Verify files exist
+      run: |
+        echo "Checking required files..."
+        ls -la
+        test -f main.py || (echo "main.py not found" && exit 1)
+        test -f app_icon.png || (echo "app_icon.png not found" && exit 1)
+        test -f NotoSansKhmer.ttf || (echo "NotoSansKhmer.ttf not found" && exit 1)
+        echo "All required files found ✓"
+    
+    - name: Build macOS app with PyInstaller
       run: |
         python -m PyInstaller \
-          main.py \
           --name=ClipboardManager \
           --onefile \
           --windowed \
           --icon=app_icon.png \
-          --add-data=NotoSansKhmer.ttf:. \
-          --add-data=app_icon.png:. \
+          --add-data="NotoSansKhmer.ttf:." \
+          --add-data="app_icon.png:." \
+          --osx-bundle-identifier=com.clipboardmanager.app \
           --clean \
           --noconfirm \
-          --osx-bundle-identifier=com.clipboardmanager.app
+          main.py
     
-    - name: Create DMG
+    - name: Verify app bundle
       run: |
-        # Create a simple DMG without complex options first
-        create-dmg \
+        echo "Checking build output..."
+        ls -la dist/
+        test -d "dist/ClipboardManager.app" || (echo "App bundle not created" && exit 1)
+        echo "App bundle created successfully ✓"
+    
+    - name: Create DMG with fallback
+      run: |
+        set -e
+        DMG_NAME="ClipboardManager-macOS.dmg"
+        
+        # Remove any existing DMG
+        rm -f "$DMG_NAME"
+        
+        # Try create-dmg first
+        if create-dmg \
           --volname "ClipboardManager" \
           --window-size 600 400 \
           --icon-size 100 \
           --app-drop-link 425 120 \
-          "ClipboardManager-macOS-AppleSilicon.dmg" \
-          "dist/" || echo "DMG creation failed, but app bundle exists"
+          "$DMG_NAME" \
+          "dist/"; then
+          echo "DMG created with create-dmg ✓"
+        else
+          echo "create-dmg failed, trying hdiutil..."
+          # Fallback to hdiutil
+          mkdir -p temp_dmg
+          cp -R "dist/ClipboardManager.app" temp_dmg/
+          ln -s /Applications temp_dmg/Applications
+          hdiutil create -volname "ClipboardManager" -srcfolder temp_dmg -ov -format UDZO "$DMG_NAME"
+          rm -rf temp_dmg
+          echo "DMG created with hdiutil ✓"
+        fi
+        
+        # Verify DMG was created
+        test -f "$DMG_NAME" || (echo "DMG creation failed" && exit 1)
+        echo "Final DMG size: $(du -h "$DMG_NAME" | cut -f1)"
     
-    - name: List build output
-      run: |
-        echo "Contents of dist directory:"
-        ls -la dist/
-        echo "Contents of current directory:"
-        ls -la
-    
-    - name: Upload DMG
+    - name: Upload artifacts
       uses: actions/upload-artifact@v4
       with:
-        name: ClipboardManager-macOS-AppleSilicon
+        name: ClipboardManager-macOS
         path: |
-          ClipboardManager-macOS-AppleSilicon.dmg
+          ClipboardManager-macOS.dmg
           dist/ClipboardManager.app
-      if-no-files-found: warn
+        if-no-files-found: error
     
-    - name: Release
-      uses: softprops/action-gh-release@v1
+    - name: Create release
+      uses: softprops/action-gh-release@v2
       if: startsWith(github.ref, 'refs/tags/')
       with:
-        files: ClipboardManager-macOS-AppleSilicon.dmg
+        files: ClipboardManager-macOS.dmg
+        draft: false
+        prerelease: false
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
