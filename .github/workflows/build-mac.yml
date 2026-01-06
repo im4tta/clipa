@@ -17,7 +17,6 @@ jobs:
       uses: actions/setup-python@v4
       with:
         python-version: '3.11'
-        architecture: 'arm64'
     
     - name: Install dependencies
       run: |
@@ -35,7 +34,6 @@ jobs:
           --icon=app_icon.png \
           --add-data=NotoSansKhmer.ttf:. \
           --add-data=app_icon.png:. \
-          --target-arch=arm64 \
           --clean \
           --noconfirm \
           --osx-bundle-identifier=com.clipboardmanager.app
