@@ -30,7 +30,7 @@ python build_mac.py
    ```bash
    python -m PyInstaller \
      main.py \
-     --name=ClipboardManager \
+     --name=Clipa \
      --onefile \
      --windowed \
      --icon=app_icon.png \
@@ -39,29 +39,29 @@ python build_mac.py
      --target-arch=arm64 \
      --clean \
      --noconfirm \
-     --osx-bundle-identifier=com.clipboardmanager.app
+     --osx-bundle-identifier=com.clipa.app
    ```
 
 2. **Create the DMG:**
    ```bash
    create-dmg \
-     --volname "ClipboardManager Installer" \
+     --volname "Clipa Installer" \
      --volicon app_icon.png \
      --window-pos 200 120 \
      --window-size 600 400 \
      --icon-size 100 \
-     --icon "ClipboardManager.app" 175 120 \
-     --hide-extension "ClipboardManager.app" \
+     --icon "Clipa.app" 175 120 \
+     --hide-extension "Clipa.app" \
      --app-drop-link 425 120 \
-     "ClipboardManager-macOS-AppleSilicon.dmg" \
+     "Clipa-macOS-AppleSilicon.dmg" \
      "dist/"
    ```
 
 ## Output
 
 The build process will create:
-- `dist/ClipboardManager.app` - The macOS application bundle
-- `ClipboardManager-macOS-AppleSilicon.dmg` - The installer DMG
+- `dist/Clipa.app` - The macOS application bundle
+- `Clipa-macOS-AppleSilicon.dmg` - The installer DMG
 
 ## Notes
 

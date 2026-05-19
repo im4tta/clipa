@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Mac DMG Build Script for Clipboard Manager
+Mac DMG Build Script for Clipa
 Run this on a Mac system with Python 3.8+ and required dependencies
 """
 
@@ -53,7 +53,7 @@ def create_dmg():
     """Create DMG installer"""
     print("Creating DMG installer...")
     
-    app_name = "ClipboardManager"
+    app_name = "Clipa"
     dmg_name = f"{app_name}-macOS-AppleSilicon.dmg"
     
     # Remove existing DMG
@@ -106,7 +106,7 @@ def main():
     # Create DMG
     if create_dmg():
         print("\n🎉 Build complete!")
-        print(f"Your DMG is ready: ClipboardManager-macOS-AppleSilicon.dmg")
+        print(f"Your DMG is ready: Clipa-macOS-AppleSilicon.dmg")
     else:
         print("\n⚠️  App built but DMG creation failed")
         print("You can find the app in the dist/ folder")

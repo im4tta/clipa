@@ -19,7 +19,7 @@ def create_mac_package():
     ]
     
     # Create the ZIP file
-    with zipfile.ZipFile('ClipboardManager-Mac-Builder.zip', 'w', zipfile.ZIP_DEFLATED) as zipf:
+    with zipfile.ZipFile('Clipa-Mac-Builder.zip', 'w', zipfile.ZIP_DEFLATED) as zipf:
         for file in files_to_include:
             if os.path.exists(file):
                 zipf.write(file)
@@ -28,7 +28,7 @@ def create_mac_package():
                 print(f"⚠️  Missing {file}")
         
         # Add instructions
-        instructions = """# ClipboardManager - Mac Build Instructions
+        instructions = """# Clipa - Mac Build Instructions
 
 ## Quick Setup (5 minutes):
 
@@ -66,13 +66,14 @@ That's it! The script handles everything else automatically.
         zipf.writestr('README_MAC_BUILD.txt', instructions)
         print("✅ Added build instructions")
     
-    print(f"\n🎉 Created: ClipboardManager-Mac-Builder.zip")
-    print(f"📁 Size: {os.path.getsize('ClipboardManager-Mac-Builder.zip') / 1024:.1f} KB")
+    print(f"\n🎉 Created: Clipa-Mac-Builder.zip")
+    print(f"📁 Size: {os.path.getsize('Clipa-Mac-Builder.zip') / 1024:.1f} KB")
     print("\n📋 Next steps:")
     print("1. Transfer this ZIP file to your Mac")
     print("2. Extract it")
     print("3. Run: python3 build_simple_mac.py")
     print("4. Install the generated DMG")
+    print("   (Or use GitHub Actions for automated builds)")
 
 if __name__ == '__main__':
     create_mac_package()

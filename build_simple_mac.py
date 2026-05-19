@@ -22,7 +22,7 @@ def run_command(cmd, description):
         return False
 
 def main():
-    print("🍎 Simple Mac DMG Builder for Clipboard Manager")
+    print("🍎 Simple Mac DMG Builder for Clipa")
     print("=" * 50)
     
     # Check if running on macOS
@@ -44,7 +44,7 @@ def main():
     cmd = f"""
     {sys.executable} -m PyInstaller \\
         main.py \\
-        --name=ClipboardManager \\
+        --name=Clipa \\
         --onefile \\
         --windowed \\
         --icon=app_icon.png \\
@@ -59,8 +59,8 @@ def main():
         return False
     
     # Create a simple DMG using hdiutil (built into macOS)
-    app_path = "dist/ClipboardManager.app"
-    dmg_name = "ClipboardManager-macOS.dmg"
+    app_path = "dist/Clipa.app"
+    dmg_name = "Clipa-macOS.dmg"
     
     if os.path.exists(app_path):
         # Create temporary folder for DMG contents
@@ -70,7 +70,7 @@ def main():
         os.makedirs(temp_dmg_dir)
         
         # Copy app to temp directory
-        shutil.copytree(app_path, f"{temp_dmg_dir}/ClipboardManager.app")
+        shutil.copytree(app_path, f"{temp_dmg_dir}/Clipa.app")
         
         # Create Applications symlink
         os.symlink("/Applications", f"{temp_dmg_dir}/Applications")
@@ -79,7 +79,7 @@ def main():
         if os.path.exists(dmg_name):
             os.remove(dmg_name)
         
-        cmd = f'hdiutil create -volname "ClipboardManager" -srcfolder "{temp_dmg_dir}" -ov -format UDZO "{dmg_name}"'
+        cmd = f'hdiutil create -volname "Clipa" -srcfolder "{temp_dmg_dir}" -ov -format UDZO "{dmg_name}"'
         
         if run_command(cmd, "Creating DMG"):
             # Clean up
@@ -97,6 +97,6 @@ def main():
 if __name__ == '__main__':
     success = main()
     if success:
-        print("\n✨ You can now install ClipboardManager-macOS.dmg on your Mac!")
+        print("\n✨ You can now install Clipa-macOS.dmg on your Mac!")
     else:
         print("\n💡 If you have the .app file, you can drag it to Applications manually")

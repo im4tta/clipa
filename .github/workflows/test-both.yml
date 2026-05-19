@@ -1,62 +1,35 @@
-name: Test Both Versions
+name: Test Clipa Build
 
 on:
   workflow_dispatch:
 
 jobs:
-  test-minimal:
-    runs-on: macos-latest
-    
-    steps:
-    - uses: actions/checkout@v4
-    
-    - name: Set up Python
-      uses: actions/setup-python@v5
-      with:
-        python-version: '3.11'
-    
-    - name: Install dependencies
-      run: |
-        pip install PyQt6 pyperclip pyinstaller
-    
-    - name: Build minimal version
-      run: |
-        echo "Building minimal version..."
-        pyinstaller --onefile --windowed --name=ClipboardManager-Minimal main_minimal.py
-        ls -la dist/
-    
-    - name: Upload minimal build
-      uses: actions/upload-artifact@v4
-      with:
-        name: minimal-build
-        path: dist/ClipboardManager-Minimal.app
-  
   test-full:
     runs-on: macos-latest
-    
+
     steps:
     - uses: actions/checkout@v4
-    
+
     - name: Set up Python
       uses: actions/setup-python@v5
       with:
         python-version: '3.11'
-    
+
     - name: Install dependencies
       run: |
         pip install PyQt6 pyperclip pyinstaller
-    
-    - name: Build full version
+
+    - name: Build Clipa
       run: |
-        echo "Building full version..."
-        pyinstaller --onefile --windowed --name=ClipboardManager-Full \
+        echo "Building Clipa..."
+        pyinstaller --onefile --windowed --name=Clipa \
           --add-data="NotoSansKhmer.ttf:." \
           --add-data="app_icon.png:." \
           main.py
         ls -la dist/
-    
-    - name: Upload full build
+
+    - name: Upload build
       uses: actions/upload-artifact@v4
       with:
-        name: full-build
-        path: dist/ClipboardManager-Full.app
+        name: Clipa-macOS-build
+        path: dist/Clipa.app

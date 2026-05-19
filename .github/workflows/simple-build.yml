@@ -1,4 +1,4 @@
-name: Simple macOS Build
+name: Simple macOS Build for Clipa
 
 on:
   workflow_dispatch:
@@ -23,9 +23,9 @@ jobs:
     
     - name: Build app
       run: |
-        echo "Building ClipboardManager..."
+        echo "Building Clipa..."
         pyinstaller --onedir --windowed \
-          --name=ClipboardManager \
+          --name=Clipa \
           --icon=app_icon.png \
           --add-data="NotoSansKhmer.ttf:." \
           --add-data="app_icon.png:." \
@@ -36,15 +36,15 @@ jobs:
     - name: Create DMG
       run: |
         echo "Creating DMG..."
-        DMG_NAME="ClipboardManager-macOS.dmg"
+        DMG_NAME="Clipa-macOS.dmg"
         
         # Create temp directory for DMG contents
         mkdir -p temp_dmg
-        cp -R "dist/ClipboardManager.app" temp_dmg/
+        cp -R "dist/Clipa.app" temp_dmg/
         ln -s /Applications temp_dmg/Applications
         
         # Create DMG using hdiutil
-        hdiutil create -volname "ClipboardManager" -srcfolder temp_dmg -ov -format UDZO "$DMG_NAME"
+        hdiutil create -volname "Clipa" -srcfolder temp_dmg -ov -format UDZO "$DMG_NAME"
         
         # Cleanup and verify
         rm -rf temp_dmg
@@ -54,5 +54,5 @@ jobs:
     - name: Upload DMG
       uses: actions/upload-artifact@v4
       with:
-        name: ClipboardManager-macOS-DMG
-        path: ClipboardManager-macOS.dmg
+        name: Clipa-macOS-DMG
+        path: Clipa-macOS.dmg
